@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import { waDefault } from '../lib/whatsapp';
+---
+
+<a
+  class="float-wa"
+  href={waDefault}
+  target="_blank"
+  rel="noopener"
+  aria-label="Chat on WhatsApp"
+  data-float-wa
+>
+  <Icon name="whatsapp" size={30} />
+</a>
+
+<style>
+  .float-wa {
+    position: fixed;
+    right: 1rem;
+    bottom: 1.25rem;
+    z-index: 40;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--wa);
+    color: var(--wa-ink);
+    box-shadow: 0 6px 24px rgb(37 211 102 / 0.45);
+    transition:
+      transform 0.3s var(--ease),
+      opacity 0.3s,
+      visibility 0s;
+  }
+  .float-wa:hover {
+    transform: scale(1.08);
+    background: var(--wa-hover);
+  }
+  .float-wa[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 0.3s,
+      transform 0.3s,
+      visibility 0s linear 0.3s;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .float-wa:not([data-hidden]) {
+      animation: wa-pulse 2s ease-in-out 3;
+    }
+  }
+  @keyframes wa-pulse {
+    50% {
+      box-shadow: 0 10px 40px rgb(37 211 102 / 0.7);
+    }
+  }
+</style>
+
+<script>
+  // The hero already has a WhatsApp CTA, so the floating button appears once the hero scrolls away.
+  const btn = document.querySelector<HTMLElement>('[data-float-wa]');
+  const hero = document.getElementById('hero');
+  if (btn && hero) {
+    new IntersectionObserver(
+      ([entry]) => btn.toggleAttribute('data-hidden', entry.isIntersecting),
+      {
+        threshold: 0.35,
+      },
+    ).observe(hero);
+  }
+</script>

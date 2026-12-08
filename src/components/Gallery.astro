@@ -1,0 +1,233 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { groups, products } from '../data/products';
+import { productMessage, waLink } from '../lib/whatsapp';
+---
+
+<section id="gallery" class="section section--beige" aria-labelledby="gallery-heading">
+  <div class="container">
+    <SectionHead label="Featured Designs" title="Our <em>Finest Pieces</em>" id="gallery-heading">
+      A selection of designs we build to order — each one can be made in your size, material and
+      finish.
+    </SectionHead>
+
+    <div class="filters" role="group" aria-label="Filter designs" data-filters hidden>
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">
+        All
+      </button>
+      {groups.map((g) => (
+        <button type="button" class="chip" data-filter={g.key} aria-pressed="false">
+          {g.label}
+        </button>
+      ))}
+    </div>
+
+    <ul class="gallery-grid" data-gallery>
+      {products.map((p) => (
+        <li class="card reveal" data-group={p.group}>
+          <div class="card__media">
+            <Picture
+              src={p.image}
+              alt={p.alt}
+              widths={[400, 640, 900]}
+              sizes="(min-width: 1024px) 360px, (min-width: 600px) 45vw, 92vw"
+              formats={['avif', 'webp']}
+              quality={70}
+              loading="lazy"
+              decoding="async"
+            />
+            {p.badge && <span class="card__badge">{p.badge}</span>}
+          </div>
+          <div class="card__body">
+            <h3 class="card__name">{p.name}</h3>
+            <p class="card__desc">{p.desc}</p>
+            <a
+              class="btn btn--wa btn--sm btn--block"
+              href={waLink(productMessage(p.name))}
+              target="_blank"
+              rel="noopener"
+            >
+              <Icon name="whatsapp" size={16} />
+              Enquire<span class="sr-only"> about {p.name} on WhatsApp</span>
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="gallery__more">
+      <button type="button" class="btn btn--outline" data-more hidden>
+        Show all designs
+      </button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-gallery-status></p>
+  </div>
+</section>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0.5rem 1.1rem;
+    border-radius: var(--pill);
+    border: 1px solid rgb(46 46 48 / 0.25);
+    color: var(--text-2);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.3s var(--ease),
+      box-shadow 0.3s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+  .card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--beige);
+  }
+  .card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card:hover .card__media :global(img) {
+    transform: scale(1.06);
+  }
+  .card__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--pill);
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.1rem;
+  }
+  .card__name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 0.3rem;
+  }
+  .card__desc {
+    flex: 1;
+    margin-bottom: 1rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+  .gallery__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 600px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  }
+</style>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-gallery]');
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  const more = document.querySelector<HTMLButtonElement>('[data-more]');
+  const status = document.querySelector<HTMLElement>('[data-gallery-status]');
+
+  if (grid && filters && more && status) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-group]'));
+    const small = matchMedia('(max-width: 599px)');
+    const LIMIT = 6;
+    let filter = 'all';
+    let expanded = false;
+
+    const matching = () => cards.filter((c) => filter === 'all' || c.dataset.group === filter);
+
+    const apply = (announce = false) => {
+      const list = matching();
+      const limit = small.matches && !expanded ? LIMIT : Infinity;
+      cards.forEach((c) => (c.hidden = true));
+      list.forEach((c, i) => {
+        c.hidden = i >= limit;
+        if (!c.hidden) c.classList.add('is-visible');
+      });
+      more.hidden = list.length <= limit;
+      if (announce)
+        status.textContent = `Showing ${Math.min(list.length, limit)} of ${list.length} designs`;
+    };
+
+    filters.hidden = false;
+    filters.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      filter = btn.dataset.filter ?? 'all';
+      expanded = false;
+      filters
+        .querySelectorAll('[data-filter]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      apply(true);
+    });
+    more.addEventListener('click', () => {
+      const firstHidden = matching().find((c) => c.hidden);
+      expanded = true;
+      apply(true);
+      firstHidden?.querySelector<HTMLElement>('a')?.focus();
+    });
+    small.addEventListener('change', () => apply());
+    apply();
+  }
+</script>

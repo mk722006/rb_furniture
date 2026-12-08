@@ -1,0 +1,84 @@
+---
+import { nav, site } from '../data/site';
+import { waDefault } from '../lib/whatsapp';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer on-dark">
+  <div class="container">
+    <nav aria-label="Footer">
+      <ul class="footer__nav">
+        {nav.map((n) => (
+          <li>
+            <a href={n.href}>{n.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ul class="footer__social">
+      <li>
+        <a href={waDefault} target="_blank" rel="noopener">
+          WhatsApp
+        </a>
+      </li>
+      <li>
+        <a href={site.instagram.url} target="_blank" rel="noopener">
+          Instagram
+        </a>
+      </li>
+      <li>
+        <a href={site.youtube} target="_blank" rel="noopener">
+          YouTube
+        </a>
+      </li>
+      <li>
+        <a href={site.mapsUrl} target="_blank" rel="noopener">
+          Google Maps
+        </a>
+      </li>
+    </ul>
+    <p class="footer__copy">
+      © {year} <strong>RB Furniture</strong> — Jamshedpur, Jharkhand · Handcrafted in India
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: #080808;
+    padding: 2.5rem 0 6rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--on-dark-subtle);
+  }
+  .footer__nav,
+  .footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .footer__nav a {
+    color: var(--on-dark-muted);
+  }
+  .footer__social a {
+    color: var(--gold-light);
+  }
+  .footer a {
+    display: inline-block;
+    padding: 0.35rem 0;
+  }
+  .footer a:hover {
+    color: var(--white);
+  }
+  .footer strong {
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+  @media (min-width: 900px) {
+    .footer {
+      padding-bottom: 2.5rem;
+    }
+  }
+</style>

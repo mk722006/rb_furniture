@@ -1,0 +1,120 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { categories } from '../data/categories';
+import { categoryMessage, waLink } from '../lib/whatsapp';
+---
+
+<section id="categories" class="section section--beige" aria-labelledby="cat-heading">
+  <div class="container">
+    <SectionHead label="What We Make" title="Our <em>Collections</em>" id="cat-heading">
+      From cozy beds to statement wardrobes — every piece built to order with care.
+    </SectionHead>
+
+    <ul class="cat-grid">
+      {categories.map((c, i) => (
+        <li class="cat reveal">
+          <a
+            class="cat__link"
+            href={waLink(categoryMessage(c.name))}
+            target="_blank"
+            rel="noopener"
+          >
+            <Picture
+              src={c.image}
+              alt=""
+              widths={i === 0 ? [640, 960, 1280] : [400, 600, 800]}
+              sizes={i === 0 ? '(min-width: 600px) 66vw, 100vw' : '(min-width: 600px) 33vw, 50vw'}
+              formats={['avif', 'webp']}
+              quality={70}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="cat__overlay">
+              <span class="cat__name">{c.name}</span>
+              <span class="cat__cta">
+                Enquire on WhatsApp <Icon name="arrow-right" size={14} />
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .cat:first-child {
+    grid-column: span 2;
+  }
+  .cat__link {
+    position: relative;
+    display: block;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--beige);
+  }
+  .cat:first-child .cat__link {
+    aspect-ratio: 16 / 7;
+  }
+  .cat__link :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .cat__link:hover :global(img) {
+    transform: scale(1.05);
+  }
+  .cat__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1rem 1.1rem;
+    background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 0.82));
+  }
+  .cat__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .cat__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--gold-light);
+  }
+
+  @media (max-width: 599px) {
+    .cat:last-child {
+      grid-column: span 2;
+    }
+    .cat:last-child .cat__link {
+      aspect-ratio: 16 / 7;
+    }
+  }
+  @media (min-width: 600px) {
+    .cat-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .cat:first-child .cat__link {
+      aspect-ratio: auto;
+    }
+  }
+</style>

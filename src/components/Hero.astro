@@ -1,0 +1,543 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { slides } from '../data/slides';
+import { waLink } from '../lib/whatsapp';
+
+/** Time each slide stays on screen, in milliseconds. */
+const INTERVAL = 6500;
+---
+
+<section
+  id="hero"
+  class="hero on-dark"
+  aria-roledescription="carousel"
+  aria-label="Featured collections"
+  data-hero
+  style={`--hero-interval:${INTERVAL}ms`}
+>
+  <div class="hero__viewport" aria-live="off">
+    {slides.map((s, i) => (
+      <div
+        class="hero__slide"
+        id={`hero-slide-${i + 1}`}
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${i + 1} of ${slides.length}: ${s.label}`}
+        data-active={i === 0 ? '' : undefined}
+        inert={i !== 0}
+      >
+        <Picture
+          src={s.image}
+          alt={s.alt}
+          widths={[640, 960, 1280, 1920]}
+          sizes="100vw"
+          formats={['avif', 'webp']}
+          quality={72}
+          class="hero__img"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : 'low'}
+          decoding={i === 0 ? 'sync' : 'async'}
+        />
+        <div class="hero__scrim" aria-hidden="true" />
+        <div class="container hero__content">
+          <p class="hero__eyebrow">
+            <span aria-hidden="true" />
+            {s.eyebrow}
+          </p>
+          {i === 0 ? (
+            <h1 class="hero__title" set:html={s.title} />
+          ) : (
+            <h2 class="hero__title" set:html={s.title} />
+          )}
+          <p class="hero__text">{s.text}</p>
+          <div class="hero__ctas">
+            <a class="btn btn--wa btn--lg" href={waLink(s.message)} target="_blank" rel="noopener">
+              <Icon name="whatsapp" size={18} />
+              {s.cta}
+            </a>
+            <a class="btn btn--ghost btn--lg" href={s.secondary.href}>
+              {s.secondary.label}
+            </a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="hero__controls">
+    <div class="container hero__controls-inner">
+      <div class="hero__dots">
+        {slides.map((s, i) => (
+          <button
+            type="button"
+            class="hero__dot"
+            data-goto={i}
+            aria-controls={`hero-slide-${i + 1}`}
+            aria-current={i === 0 ? 'true' : 'false'}
+          >
+            <span class="hero__dot-label">
+              <span class="sr-only">Show slide </span>
+              <span class="hero__dot-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="hero__dot-name">{s.label}</span>
+            </span>
+            <span class="hero__bar" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <div class="hero__buttons">
+        <button type="button" class="hero__btn" data-toggle aria-label="Pause slideshow">
+          <span class="i-pause">
+            <Icon name="pause" size={18} />
+          </span>
+          <span class="i-play">
+            <Icon name="play" size={18} />
+          </span>
+        </button>
+        <button
+          type="button"
+          class="hero__btn hero__btn--step"
+          data-prev
+          aria-label="Previous slide"
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <button type="button" class="hero__btn hero__btn--step" data-next aria-label="Next slide">
+          <Icon name="chevron-right" />
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+
+  /* Slides are stacked in one grid cell, so the hero grows to fit the tallest slide instead of clipping text. */
+  .hero__viewport {
+    display: grid;
+    touch-action: pan-y;
+  }
+  .hero__slide {
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    min-height: clamp(640px, 100svh, 960px);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.8s ease,
+      visibility 0s linear 0.8s;
+  }
+  .hero__slide[data-active] {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.8s ease;
+  }
+  .hero__slide :global(picture),
+  .hero__slide :global(.hero__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero__slide :global(.hero__img) {
+    object-fit: cover;
+  }
+  .hero__slide[data-active] :global(.hero__img) {
+    animation: hero-zoom calc(var(--hero-interval) + 800ms) linear both;
+  }
+  .hero[data-paused] .hero__slide[data-active] :global(.hero__img) {
+    animation-play-state: paused;
+  }
+  @keyframes hero-zoom {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(10 10 10 / 0.95) 0%,
+      rgb(10 10 10 / 0.7) 50%,
+      rgb(10 10 10 / 0.35) 100%
+    );
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: calc(var(--header-h) + 2.5rem);
+    padding-bottom: 8.5rem;
+  }
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 1.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--pill);
+    border: 1px solid rgb(232 184 75 / 0.35);
+    background: rgb(200 151 47 / 0.15);
+    color: var(--gold-light);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .hero__eyebrow span {
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    color: var(--white);
+    font-size: clamp(2.4rem, 1.6rem + 4vw, 4.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .hero__title :global(em) {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+  .hero__text {
+    max-width: 32rem;
+    margin: 1.25rem 0 2.25rem;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--on-dark-muted);
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero__content > * {
+      opacity: 0;
+      transform: translateY(14px);
+      transition:
+        opacity 0.6s ease,
+        transform 0.6s ease;
+    }
+    :global(.js) .hero__slide[data-active] .hero__content > * {
+      opacity: 1;
+      transform: none;
+    }
+    :global(.js) .hero__slide[data-active] .hero__content > :nth-child(2) {
+      transition-delay: 0.1s;
+    }
+    :global(.js) .hero__slide[data-active] .hero__content > :nth-child(3) {
+      transition-delay: 0.2s;
+    }
+    :global(.js) .hero__slide[data-active] .hero__content > :nth-child(4) {
+      transition-delay: 0.3s;
+    }
+  }
+
+  /* Controls */
+  .hero__controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    padding-bottom: 1.5rem;
+  }
+  :global(html:not(.js)) .hero__controls {
+    display: none;
+  }
+  .hero__controls-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .hero__dots {
+    display: flex;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+    max-width: 44rem;
+  }
+  .hero__dot {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.75rem 0 0.5rem;
+    text-align: left;
+    color: var(--on-dark-subtle);
+  }
+  .hero__dot:hover,
+  .hero__dot[aria-current='true'] {
+    color: var(--white);
+  }
+  .hero__dot-label {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+    margin-bottom: 0.65rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .hero__dot-num {
+    flex-shrink: 0;
+    color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero__dot-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero__bar {
+    position: relative;
+    display: block;
+    height: 2px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.25);
+  }
+  .hero__bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold-light);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .hero__dot[aria-current='true'] .hero__bar::after {
+    transform: scaleX(1);
+  }
+  .hero[data-autoplay] .hero__dot[aria-current='true'] .hero__bar::after {
+    animation: hero-progress var(--hero-interval) linear forwards;
+  }
+  .hero[data-paused] .hero__dot[aria-current='true'] .hero__bar::after {
+    animation-play-state: paused;
+  }
+  @keyframes hero-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .hero__buttons {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.5rem;
+  }
+  .hero__btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: rgb(15 15 15 / 0.4);
+    color: var(--white);
+    backdrop-filter: blur(6px);
+    transition: background-color 0.2s;
+  }
+  .hero__btn:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .hero__btn .i-play {
+    display: none;
+  }
+  .hero__btn[data-state='paused'] .i-pause {
+    display: none;
+  }
+  .hero__btn[data-state='paused'] .i-play {
+    display: block;
+  }
+
+  @media (max-width: 1023px) {
+    .hero__dot-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 599px) {
+    .hero__title :global(br) {
+      display: none;
+    }
+    .hero__btn--step {
+      display: none;
+    }
+  }
+  @media (max-width: 479px) {
+    .hero__ctas {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  @media (min-width: 900px) {
+    .hero__scrim {
+      background:
+        linear-gradient(
+          90deg,
+          rgb(10 10 10 / 0.9) 0%,
+          rgb(10 10 10 / 0.65) 45%,
+          rgb(10 10 10 / 0.15) 80%
+        ),
+        linear-gradient(to top, rgb(10 10 10 / 0.6), transparent 35%);
+    }
+    .hero__content {
+      justify-content: center;
+      padding-bottom: 7rem;
+    }
+    .hero__content > * {
+      max-width: 42rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__slide {
+      transition: none;
+    }
+    .hero__slide[data-active] :global(.hero__img) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.hero__slide'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-goto]'));
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const viewport = root.querySelector<HTMLElement>('.hero__viewport')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let index = 0;
+    let userPaused = reduce.matches;
+    const holds = new Set<string>();
+
+    const render = () => {
+      const playing = !userPaused;
+      root.toggleAttribute('data-autoplay', playing);
+      root.toggleAttribute('data-paused', playing && holds.size > 0);
+      toggle.dataset.state = playing ? 'playing' : 'paused';
+      toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+      viewport.setAttribute('aria-live', playing ? 'off' : 'polite');
+    };
+
+    const go = (target: number) => {
+      const next = (target + slides.length) % slides.length;
+      if (next === index) return;
+      slides[index].removeAttribute('data-active');
+      slides[index].inert = true;
+      dots[index].setAttribute('aria-current', 'false');
+      slides[next].setAttribute('data-active', '');
+      slides[next].inert = false;
+      dots[next].setAttribute('aria-current', 'true');
+      index = next;
+    };
+
+    const hold = (reason: string, on: boolean) => {
+      if (on) holds.add(reason);
+      else holds.delete(reason);
+      render();
+    };
+
+    root.addEventListener('animationend', (e) => {
+      if (e.animationName === 'hero-progress') go(index + 1);
+    });
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(index - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(index + 1));
+    toggle.addEventListener('click', () => {
+      userPaused = !userPaused;
+      render();
+    });
+
+    root.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && hold('hover', true));
+    root.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && hold('hover', false));
+    root.addEventListener('focusin', (e) => {
+      if (!(e.target as Element).closest('.hero__controls')) hold('focus', true);
+    });
+    root.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Element | null;
+      if (!next || !root.contains(next) || next.closest('.hero__controls')) hold('focus', false);
+    });
+    document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+    new IntersectionObserver(([entry]) => hold('offscreen', !entry.isIntersecting), {
+      threshold: 0.25,
+    }).observe(root);
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        go(index + 1);
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        go(index - 1);
+      }
+    });
+
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      tracking = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    viewport.addEventListener('pointerup', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+    });
+    viewport.addEventListener('pointercancel', () => (tracking = false));
+
+    reduce.addEventListener('change', (e) => {
+      if (e.matches) {
+        userPaused = true;
+        render();
+      }
+    });
+
+    render();
+  }
+</script>

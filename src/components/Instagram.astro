@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { site } from '../data/site';
+---
+
+<section id="instagram" class="section section--cream" aria-labelledby="insta-heading">
+  <div class="container">
+    <SectionHead
+      label="Follow Our Work"
+      title="We're on <em>Instagram</em>"
+      id="insta-heading"
+      center
+    >
+      Follow us at <strong>@{site.instagram.handle}</strong> — new designs &amp; workshop
+      behind-the-scenes.
+    </SectionHead>
+
+    {site.instagramPosts.length > 0 && (
+      <ul class="insta-grid reveal">
+        {site.instagramPosts.map((p) => (
+          <li>
+            <a href={p.url} target="_blank" rel="noopener" class="insta-post">
+              <img
+                src={p.image}
+                alt={p.alt}
+                loading="lazy"
+                decoding="async"
+                width="400"
+                height="400"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="insta-cta reveal">
+      <a class="btn btn--primary btn--lg" href={site.instagram.url} target="_blank" rel="noopener">
+        <Icon name="instagram" size={20} /> Follow @{site.instagram.handle}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-sub strong {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .insta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    margin-bottom: 2rem;
+  }
+  .insta-post {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .insta-post img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .insta-post:hover img {
+    transform: scale(1.06);
+  }
+  .insta-cta {
+    display: flex;
+    justify-content: center;
+  }
+  @media (min-width: 900px) {
+    .insta-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+</style>

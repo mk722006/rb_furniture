@@ -1,0 +1,105 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+
+const reasons = [
+  {
+    icon: 'shield-check',
+    title: 'Premium Materials',
+    desc: 'We use only seasoned hardwood, marine-grade ply, and premium hardware for lasting durability.',
+  },
+  {
+    icon: 'ruler',
+    title: '100% Custom',
+    desc: 'Every piece is made to your exact measurements — size, finish, color, and design.',
+  },
+  {
+    icon: 'tag',
+    title: 'Affordable Prices',
+    desc: 'Direct from our workshop — no middlemen, no showroom markups. Fair pricing always.',
+  },
+  {
+    icon: 'map-pin',
+    title: 'Local Manufacturing',
+    desc: 'Our workshop is right here in Jamshedpur — quick delivery, easy communication, local support.',
+  },
+  {
+    icon: 'message',
+    title: 'Direct from Maker',
+    desc: 'Speak directly with the craftsmen. Share your vision and watch it come to life.',
+  },
+];
+---
+
+<section id="why" class="section section--cream" aria-labelledby="why-heading">
+  <div class="container">
+    <SectionHead
+      label="Why RB Furniture"
+      title="Built on <em>Trust &amp; Craft</em>"
+      id="why-heading"
+      center
+    >
+      We've been crafting beautiful, lasting furniture for homes across Jamshedpur for years.
+    </SectionHead>
+    <ul class="why-grid">
+      {reasons.map((r) => (
+        <li class="why-card reveal">
+          <span class="why-card__icon">
+            <Icon name={r.icon} size={24} />
+          </span>
+          <h3 class="why-card__title">{r.title}</h3>
+          <p class="why-card__desc">{r.desc}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* 3 + 2 on desktop, 2 + 2 + 1 on tablet, 1 per row on phones — never squeezed */
+  .why-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .why-card {
+    flex: 1 1 300px;
+    max-width: 380px;
+    padding: 2rem 1.75rem;
+    background: var(--white);
+    border: 1px solid rgb(200 151 47 / 0.14);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.3s var(--ease),
+      box-shadow 0.3s;
+  }
+  .why-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+  .why-card__icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 1.25rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--beige-light), var(--beige));
+    color: var(--ink-2);
+  }
+  .why-card__title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  .why-card__desc {
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+</style>

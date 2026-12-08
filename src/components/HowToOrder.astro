@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { waDefault } from '../lib/whatsapp';
+
+const steps = [
+  {
+    title: 'Browse & Select',
+    desc: 'Explore our gallery or categories. Pick what you love (or share inspiration images).',
+  },
+  {
+    title: 'Contact on WhatsApp',
+    desc: 'Message us on WhatsApp with your requirements — size, design, material preference.',
+  },
+  {
+    title: 'Discuss & Customize',
+    desc: "We'll guide you on the best options, materials, and finishes for your budget and space.",
+  },
+  {
+    title: 'Get Price & Delivery',
+    desc: "Receive your quote, confirm the order, and we'll deliver & install at your home.",
+  },
+];
+---
+
+<section id="order" class="section section--beige" aria-labelledby="order-heading">
+  <div class="container">
+    <SectionHead label="Simple Process" title="How to <em>Order</em>" id="order-heading" center>
+      Getting your dream furniture is just 4 easy steps away.
+    </SectionHead>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step reveal">
+          <span class="step__num" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h3 class="step__title">{s.title}</h3>
+            <p class="step__desc">{s.desc}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="order__cta reveal">
+      <a class="btn btn--wa btn--lg" href={waDefault} target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={20} /> Start Ordering on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 1.25rem;
+    padding-bottom: 2rem;
+  }
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 23px;
+    top: 56px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, rgb(200 151 47 / 0.5), rgb(200 151 47 / 0.1));
+  }
+  .step__num {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ink-2), var(--ink-3));
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+  }
+  .step__title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0.6rem 0 0.25rem;
+  }
+  .step__desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .order__cta {
+    margin-top: 2.5rem;
+    text-align: center;
+  }
+
+  @media (min-width: 900px) {
+    .steps {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    .step {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      padding-bottom: 0;
+    }
+    .step:not(:last-child)::before {
+      left: calc(50% + 36px);
+      right: calc(-50% - 1.5rem + 36px);
+      top: 23px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+      background: linear-gradient(to right, rgb(200 151 47 / 0.5), rgb(200 151 47 / 0.15));
+    }
+  }
+</style>

@@ -1,0 +1,9 @@
+{
+  "name": "RB Furniture",
+  "short_name": "RB Furniture",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#faf7f2",
+  "theme_color": "#0f0f0f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

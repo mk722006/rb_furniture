@@ -1,0 +1,139 @@
+---
+import SectionHead from './SectionHead.astro';
+import { waLink } from '../lib/whatsapp';
+
+const steps = [
+  {
+    title: 'Custom Dimensions',
+    desc: "Give us your room measurements and we'll build furniture that fits perfectly — no compromises.",
+  },
+  {
+    title: 'Choice of Material',
+    desc: "Solid teak, sheesham, mango wood, MDF, or marine ply — we'll help you pick the best for your budget.",
+  },
+  {
+    title: 'Finish & Color',
+    desc: 'Matte, gloss, natural wood grain, lacquer, veneer — hundreds of laminate shades to match your decor.',
+  },
+  {
+    title: 'Hardware & Fittings',
+    desc: 'Choose handles, hinges, and accessories from brands like Hettich, Hafele, and more.',
+  },
+  {
+    title: 'Design Consultation',
+    desc: "Not sure what you want? We'll guide you — share inspiration photos and we'll suggest the best options.",
+  },
+  {
+    title: 'Installation Included',
+    desc: 'We deliver and install your furniture at home. Clean, careful, hassle-free setup by our own team.',
+  },
+];
+---
+
+<section id="custom" class="section section--dark on-dark" aria-labelledby="custom-heading">
+  <div class="container custom">
+    <SectionHead
+      label="Tailored for You"
+      title="Your <em>Vision,</em> Our <em>Craft</em>"
+      id="custom-heading"
+    >
+      We don't believe in one-size-fits-all. Every detail of your furniture can be personalized.
+    </SectionHead>
+    <ol class="custom__steps">
+      {steps.map((s, i) => (
+        <li class="custom__step reveal">
+          <span class="custom__num" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div>
+            <h3 class="custom__title">{s.title}</h3>
+            <p class="custom__desc">{s.desc}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="custom__cta reveal">
+      <a
+        class="btn btn--gold btn--lg"
+        href={waLink(
+          "Hi, I'd like to discuss a custom furniture order. Please help me get started.",
+        )}
+        target="_blank"
+        rel="noopener"
+      >
+        Start Your Custom Order →
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .custom {
+    position: relative;
+    z-index: 1;
+  }
+  .section--dark::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(200 151 47 / 0.1), transparent 70%);
+    pointer-events: none;
+  }
+  .custom__steps {
+    display: grid;
+    gap: 1rem;
+  }
+  .custom__step {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding: 1.5rem 1.25rem;
+    border: 1px solid rgb(200 151 47 / 0.2);
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.05);
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+  .custom__step:hover {
+    background: rgb(255 255 255 / 0.09);
+    border-color: rgb(200 151 47 / 0.4);
+  }
+  .custom__num {
+    flex-shrink: 0;
+    width: 2.5rem;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--gold-light);
+  }
+  .custom__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--beige-light);
+    margin-bottom: 0.25rem;
+  }
+  .custom__desc {
+    font-size: 0.88rem;
+    color: var(--on-dark-subtle);
+  }
+  .custom__cta {
+    margin-top: 3rem;
+    text-align: center;
+  }
+  @media (min-width: 600px) {
+    .custom__steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .custom__steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
